@@ -9,7 +9,7 @@ use std::process;
 #[command(
     name = "nyvo-pdf",
     version,
-    about = "CLI utility for AI built in Rust 2024 converting PDF to MarkDown for less token usage"
+    about = "CLI utility for AI built in Rust 2024 converting PDF to Markdown for less token usage"
 )]
 struct Cli {
     #[command(subcommand)]
