@@ -1,5 +1,9 @@
 use clap::{Parser, Subcommand};
+use pdfmd::{ConvertOptions, convert_pdf_to_markdown};
+
+use std::fs;
 use std::path::PathBuf;
+use std::process;
 
 #[derive(Parser)]
 #[command(
@@ -18,4 +22,29 @@ enum Commands {
     ToMd { input: PathBuf, output: PathBuf },
 }
 
-fn main() {}
+fn main() {
+    let cli = Cli::parse();
+    match cli.commands {
+        Commands::ToMd { input, output } => {
+            let bytes = match fs::read(&input) {
+                Ok(b) => b,
+                Err(e) => {
+                    eprintln!("Failed to read {}: {}", input.display(), e);
+                    process::exit(1);
+                }
+            };
+            let result = match convert_pdf_to_markdown(&bytes, &ConvertOptions::default()) {
+                Ok(cr) => cr,
+                Err(e) => {
+                    eprintln!("Failed to convert {}: {}", input.display(), e);
+                    process::exit(1);
+                }
+            };
+            if let Err(e) = fs::write(&output, &result.markdown) {
+                eprintln!("Failed to write {}: {}", output.display(), e);
+                process::exit(1);
+            }
+            println!("Converted '{}' to '{}'", input.display(), output.display());
+        }
+    }
+}
