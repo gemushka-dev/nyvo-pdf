@@ -19,6 +19,10 @@ struct Cli {
 #[derive(Subcommand)]
 #[command(rename_all = "kebab-case")]
 enum Commands {
+    #[command(
+        visible_alias = "tm",
+        after_help = "Examples:\n  nyvo-pdf to-md output.pdf input.md\n  nyvo-pdf tm output.pdf input.md\n"
+    )]
     ToMd { input: PathBuf, output: PathBuf },
 }
 
